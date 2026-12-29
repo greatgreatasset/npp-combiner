@@ -73,11 +73,12 @@ def resolve_backup(filename: str, backup_filepath: str) -> Optional[Path]:
       B) filename="C:\\...\\backup\\new 51@2026-06-20_130112"        backupFilePath=""
       C) filename="new 51"  (no backupFilePath) — scan backup dir by prefix
     """
-    # Case A: backupFilePath is populated
+    # Case A: backupFilePath is populated. If that file is gone, the tab was closed
+    # after session.xml was last written, so skip it: scanning by name (Case C) would
+    # match an old leftover backup from an unrelated tab with the same number.
     if backup_filepath:
         p = Path(backup_filepath)
-        if p.exists():
-            return p
+        return p if p.exists() else None
 
     # Case B: filename IS the backup path
     fp = Path(filename)
